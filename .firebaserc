@@ -1,0 +1,12 @@
+{
+  "projects": {
+    "default": "childfree-connection-v3"
+  },
+  "targets": {
+    "childfree-connection-v3": {
+      "hosting": {
+        "cfs-app": ["cfs-app"]
+      }
+    }
+  }
+}
