@@ -242,9 +242,6 @@
             <button class="user-panel-btn" title="Voice Settings" @click="showVoiceSettings = true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <button class="user-panel-btn" title="Space Settings" @click="showSpaceSettings = true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            </button>
           </div>
         </div>
 
@@ -1627,44 +1624,6 @@
     ══════════════════════════════════════════════════ -->
 
     <VoiceSettingsModal v-model="showVoiceSettings" />
-
-    <!-- ══════════════════════════════════════════════════
-         SPACE SETTINGS MODAL
-    ══════════════════════════════════════════════════ -->
-    <Teleport to="body">
-      <Transition name="modal-fade">
-        <div v-if="showSpaceSettings" class="modal-backdrop" @click.self="showSpaceSettings = false">
-          <div class="space-settings-modal" @click.stop>
-            <div class="ssm-header">
-              <span class="ssm-title">Space Settings</span>
-              <button class="icon-btn" @click="showSpaceSettings = false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-              </button>
-            </div>
-            <div class="ssm-body">
-              <!-- Karma sync section -->
-              <div class="ssm-section">
-                <div class="ssm-section-label">CHILDFREE CONNECTION</div>
-                <div class="ssm-row">
-                  <div class="ssm-row-info">
-                    <span class="ssm-row-title">Earn CFC karma for community activity</span>
-                    <span class="ssm-row-desc">Posting, voice time, and reactions in Space will award karma on Childfree Connection. Your CFC profile will show "Community participation" — no Space content crosses over.</span>
-                  </div>
-                  <button
-                    class="ssm-toggle"
-                    :class="{ on: karmaSync }"
-                    :title="karmaSync ? 'Disable karma sync' : 'Enable karma sync'"
-                    @click="toggleKarmaSync"
-                  >
-                    <span class="ssm-toggle-knob"></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
 
     <ServerSettingsModal
       v-model="showServerSettings"
@@ -4552,21 +4511,6 @@ async function confirmKick({ reason, cooldownHours }) {
 
 // ─── Voice channels ───────────────────────────────────────────────────────────
 const showVoiceSettings = ref(false)
-const showSpaceSettings = ref(false)
-const karmaSync = ref(false)
-
-async function loadKarmaSync() {
-  if (!currentUserId.value) return
-  const snap = await getDoc(doc(db, 'spaceUsers', currentUserId.value))
-  if (snap.exists()) karmaSync.value = !!snap.data().karmaSync
-}
-
-async function toggleKarmaSync() {
-  if (!currentUserId.value) return
-  const next = !karmaSync.value
-  karmaSync.value = next
-  await updateDoc(doc(db, 'spaceUsers', currentUserId.value), { karmaSync: next })
-}
 const selfMuted         = ref(false)
 const selfDeafened      = ref(false)
 const voiceActive       = ref(false)
@@ -5252,7 +5196,6 @@ onMounted(() => {
 
         // Subscribe to own avatar changes
         subscribeParticipantAvatar(authUser.uid)
-        loadKarmaSync()
 
         // Start presence heartbeat
         startPresenceHeartbeat()
@@ -6822,100 +6765,6 @@ onUnmounted(() => {
 ═══════════════════════════════════════════════════════════ */
 .modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.2s; }
 .modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
-
-/* ═══════════════════════════════════════════════════════════
-   SPACE SETTINGS MODAL
-═══════════════════════════════════════════════════════════ */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.55);
-  z-index: 9000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.space-settings-modal {
-  background: var(--bg-secondary, #1e1e2e);
-  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
-  border-radius: 14px;
-  width: 420px;
-  max-width: 95vw;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
-  overflow: hidden;
-}
-.ssm-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.07));
-}
-.ssm-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary, #f0f0f0);
-}
-.ssm-body {
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.ssm-section-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-muted, #888);
-  margin-bottom: 10px;
-}
-.ssm-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.ssm-row-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-}
-.ssm-row-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-primary, #f0f0f0);
-}
-.ssm-row-desc {
-  font-size: 12px;
-  color: var(--text-muted, #888);
-  line-height: 1.5;
-}
-.ssm-toggle {
-  flex-shrink: 0;
-  width: 42px;
-  height: 24px;
-  border-radius: 12px;
-  background: rgba(255,255,255,0.1);
-  border: none;
-  cursor: pointer;
-  position: relative;
-  transition: background 0.2s;
-  margin-top: 2px;
-}
-.ssm-toggle.on { background: var(--primary-color, #7c3aed); }
-.ssm-toggle-knob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.2s;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
-}
-.ssm-toggle.on .ssm-toggle-knob { transform: translateX(18px); }
 
 /* ═══════════════════════════════════════════════════════════
    NEW MESSAGE ANIMATION

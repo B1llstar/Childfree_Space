@@ -5,7 +5,7 @@
   "targets": {
     "childfree-connection-v3": {
       "hosting": {
-        "cfs-app": ["cfs-app"]
+        "childfree-space": ["childfree-space"]
       }
     }
   }

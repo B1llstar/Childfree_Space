@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "target": "cfs-app",
+    "target": "childfree-space",
     "public": "dist",
     "ignore": [
       "firebase.json",
