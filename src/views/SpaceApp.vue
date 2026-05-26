@@ -242,6 +242,9 @@
             <button class="user-panel-btn" title="Voice Settings" @click="showVoiceSettings = true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
+            <button class="user-panel-btn" title="Space Settings" @click="showSpaceSettings = true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
           </div>
         </div>
 
@@ -1625,6 +1628,44 @@
 
     <VoiceSettingsModal v-model="showVoiceSettings" />
 
+    <!-- ══════════════════════════════════════════════════
+         SPACE SETTINGS MODAL
+    ══════════════════════════════════════════════════ -->
+    <Teleport to="body">
+      <Transition name="modal-fade">
+        <div v-if="showSpaceSettings" class="modal-backdrop" @click.self="showSpaceSettings = false">
+          <div class="space-settings-modal" @click.stop>
+            <div class="ssm-header">
+              <span class="ssm-title">Space Settings</span>
+              <button class="icon-btn" @click="showSpaceSettings = false">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <div class="ssm-body">
+              <!-- Karma sync section -->
+              <div class="ssm-section">
+                <div class="ssm-section-label">CHILDFREE CONNECTION</div>
+                <div class="ssm-row">
+                  <div class="ssm-row-info">
+                    <span class="ssm-row-title">Earn CFC karma for community activity</span>
+                    <span class="ssm-row-desc">Posting, voice time, and reactions in Space will award karma on Childfree Connection. Your CFC profile will show "Community participation" — no Space content crosses over.</span>
+                  </div>
+                  <button
+                    class="ssm-toggle"
+                    :class="{ on: karmaSync }"
+                    :title="karmaSync ? 'Disable karma sync' : 'Enable karma sync'"
+                    @click="toggleKarmaSync"
+                  >
+                    <span class="ssm-toggle-knob"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
     <ServerSettingsModal
       v-model="showServerSettings"
       :server="activeServerData"
@@ -1779,56 +1820,86 @@
       <div v-if="userCtxMenu.visible" class="ctx-backdrop" @click="userCtxMenu.visible = false"></div>
       <div
         v-if="userCtxMenu.visible"
-        class="ctx-menu user-ctx-menu"
+        class="user-profile-card"
         :style="{ top: userCtxMenu.y + 'px', left: userCtxMenu.x + 'px' }"
         @click.stop
       >
-        <!-- User header -->
-        <div class="user-ctx-header">
-          <img class="user-ctx-avatar" :src="userCtxMenu.user?.avatar || `https://api.dicebear.com/8.x/thumbs/svg?seed=${userCtxMenu.user?.uid}`" :alt="userCtxMenu.user?.displayName" />
-          <div class="user-ctx-names">
-            <span class="user-ctx-name">{{ userCtxMenu.user?.displayName }}</span>
-            <span v-if="userCtxMenu.user?.username" class="user-ctx-username">@{{ userCtxMenu.user?.username }}</span>
+        <!-- Banner + avatar -->
+        <div class="upc-banner">
+          <div class="upc-banner-bg"></div>
+          <img
+            class="upc-avatar"
+            :src="userCtxMenu.user?.avatar || `https://api.dicebear.com/8.x/thumbs/svg?seed=${userCtxMenu.user?.uid}`"
+            :alt="userCtxMenu.user?.displayName"
+          />
+        </div>
+
+        <!-- Identity -->
+        <div class="upc-body">
+          <div class="upc-names">
+            <span class="upc-display-name">{{ userCtxMenu.user?.displayName }}</span>
+            <span v-if="userCtxMenu.user?.username" class="upc-username">@{{ userCtxMenu.user.username }}</span>
+          </div>
+
+          <!-- Badges -->
+          <div class="upc-badges">
+            <template v-if="userCtxMenu.loadingBadges">
+              <span class="upc-badge-loading">loading…</span>
+            </template>
+            <template v-else-if="userCtxMenu.badges">
+              <span v-if="userCtxMenu.badges.cfVerified" class="upc-badge upc-badge-verified" title="Verified Childfree">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Verified CF
+              </span>
+              <span v-if="userCtxMenu.badges.karmaTier" class="upc-badge upc-badge-karma" :title="`Karma tier: ${userCtxMenu.badges.karmaTier}`">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                {{ userCtxMenu.badges.karmaTier }}
+              </span>
+            </template>
+          </div>
+
+          <!-- Member since -->
+          <div v-if="userCtxMenu.memberSince" class="upc-meta">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Member since {{ new Date(userCtxMenu.memberSince.toMillis?.() ?? userCtxMenu.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) }}
+          </div>
+
+          <div class="upc-divider"></div>
+
+          <!-- Actions -->
+          <div class="upc-actions">
+            <button class="upc-action-btn primary" @click="startDMWithUserCtx(); userCtxMenu.visible = false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              Message
+            </button>
+            <button
+              v-if="!userCtxMenu.isFriend && !userCtxMenu.isBlocked && !userCtxMenu.requestSent"
+              class="upc-action-btn"
+              @click="sendFriendRequestCtx(); userCtxMenu.visible = false"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              Add Friend
+            </button>
+            <button
+              v-if="userCtxMenu.isFriend"
+              class="upc-action-btn danger"
+              @click="removeFriendCtx(); userCtxMenu.visible = false"
+            >
+              Remove Friend
+            </button>
+            <!-- Connect on CFC — placeholder, not yet wired -->
+            <button class="upc-action-btn cfc-connect" title="Coming soon" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              Connect on CFC
+            </button>
+          </div>
+
+          <!-- Danger zone -->
+          <div class="upc-danger">
+            <button v-if="!userCtxMenu.isBlocked" class="upc-text-btn danger" @click="blockUserCtx(); userCtxMenu.visible = false">Block</button>
+            <button v-else class="upc-text-btn" @click="unblockUserCtx(); userCtxMenu.visible = false">Unblock</button>
           </div>
         </div>
-        <div class="ctx-divider"></div>
-        <button class="ctx-item" @click="startDMWithUserCtx(); userCtxMenu.visible = false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Message
-        </button>
-        <button
-          v-if="!userCtxMenu.isFriend && !userCtxMenu.isBlocked && !userCtxMenu.requestSent"
-          class="ctx-item"
-          @click="sendFriendRequestCtx(); userCtxMenu.visible = false"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-          Add Friend
-        </button>
-        <button
-          v-if="userCtxMenu.isFriend"
-          class="ctx-item danger"
-          @click="removeFriendCtx(); userCtxMenu.visible = false"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" y1="18" x2="16" y2="18"/></svg>
-          Remove Friend
-        </button>
-        <div class="ctx-divider"></div>
-        <button
-          v-if="!userCtxMenu.isBlocked"
-          class="ctx-item danger"
-          @click="blockUserCtx(); userCtxMenu.visible = false"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
-          Block
-        </button>
-        <button
-          v-else
-          class="ctx-item"
-          @click="unblockUserCtx(); userCtxMenu.visible = false"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
-          Unblock
-        </button>
       </div>
     </Teleport>
 
@@ -2158,6 +2229,7 @@ import MemberContextMenu from '@/components/server/MemberContextMenu.vue'
 import VoiceChannelBar from '@/components/server/VoiceChannelBar.vue'
 import VoiceSettingsModal from '@/components/server/VoiceSettingsModal.vue'
 import agoraVoice from '@/services/agoraVoiceService.js'
+import spaceUserService from '@/services/spaceUserService.js'
 import draggable from 'vuedraggable'
 
 // ─── Embed detection ─────────────────────────────────────────────────────────
@@ -2660,6 +2732,9 @@ const userCtxMenu = ref({
   isFriend: false,
   isBlocked: false,
   requestSent: false,
+  badges: null,     // { cfVerified, karmaTier, accountCreatedAt } from CFC
+  memberSince: null, // spaceUsers createdAt
+  loadingBadges: false,
 })
 
 // Computed: online friends (placeholder — real presence not wired yet)
@@ -2837,25 +2912,41 @@ async function startDMWithUser(friend) {
 async function openUserCtxMenu(event, user) {
   if (!user?.uid || user.uid === currentUserId.value) return
   event.preventDefault?.()
-  const menuW = 220, menuH = 260
+  const menuW = 260, menuH = 340
   const x = Math.min(event.clientX, window.innerWidth - menuW - 8)
   const y = Math.min(event.clientY, window.innerHeight - menuH - 8)
 
-  // Check friendship & block status
-  const [friendStatus, blockDoc, reqStatus] = await Promise.all([
-    areFriends(currentUserId.value, user.uid),
-    blockService.getBlock(currentUserId.value, user.uid),
-    getFriendRequestStatus(currentUserId.value, user.uid),
-  ])
-
+  // Show immediately, load badges async
   userCtxMenu.value = {
     visible: true,
     x: Math.max(8, x),
     y: Math.max(8, y),
     user,
+    isFriend: false,
+    isBlocked: false,
+    requestSent: false,
+    badges: null,
+    memberSince: null,
+    loadingBadges: true,
+  }
+
+  const [friendStatus, blockDoc, reqStatus, badges, spaceSnap] = await Promise.all([
+    areFriends(currentUserId.value, user.uid),
+    blockService.getBlock(currentUserId.value, user.uid),
+    getFriendRequestStatus(currentUserId.value, user.uid),
+    spaceUserService.getCFCBadges(user.uid),
+    getDoc(doc(db, 'spaceUsers', user.uid)),
+  ])
+
+  if (!userCtxMenu.value.visible) return // closed while loading
+  userCtxMenu.value = {
+    ...userCtxMenu.value,
     isFriend: friendStatus,
     isBlocked: !!blockDoc,
     requestSent: reqStatus?.direction === 'sent',
+    badges,
+    memberSince: spaceSnap.exists() ? spaceSnap.data().createdAt : null,
+    loadingBadges: false,
   }
 }
 
@@ -4461,6 +4552,21 @@ async function confirmKick({ reason, cooldownHours }) {
 
 // ─── Voice channels ───────────────────────────────────────────────────────────
 const showVoiceSettings = ref(false)
+const showSpaceSettings = ref(false)
+const karmaSync = ref(false)
+
+async function loadKarmaSync() {
+  if (!currentUserId.value) return
+  const snap = await getDoc(doc(db, 'spaceUsers', currentUserId.value))
+  if (snap.exists()) karmaSync.value = !!snap.data().karmaSync
+}
+
+async function toggleKarmaSync() {
+  if (!currentUserId.value) return
+  const next = !karmaSync.value
+  karmaSync.value = next
+  await updateDoc(doc(db, 'spaceUsers', currentUserId.value), { karmaSync: next })
+}
 const selfMuted         = ref(false)
 const selfDeafened      = ref(false)
 const voiceActive       = ref(false)
@@ -4762,6 +4868,12 @@ async function onCategoryDragEnd() {
 const totalDMUnread = computed(() =>
   firestoreConversations.value.reduce((sum, c) => sum + (c.unreadCount || 0), 0)
 )
+
+// When embedded in CFC, post unread count up to the parent frame
+watch(totalDMUnread, (count) => {
+  if (!isEmbedded) return
+  window.parent.postMessage({ type: 'cfs-unread-count', count }, '*')
+}, { immediate: true })
 
 // ─── Channel messages state ───────────────────────────────────────────────────
 const channelMessages = ref([])
@@ -5140,6 +5252,7 @@ onMounted(() => {
 
         // Subscribe to own avatar changes
         subscribeParticipantAvatar(authUser.uid)
+        loadKarmaSync()
 
         // Start presence heartbeat
         startPresenceHeartbeat()
@@ -6709,6 +6822,100 @@ onUnmounted(() => {
 ═══════════════════════════════════════════════════════════ */
 .modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.2s; }
 .modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }
+
+/* ═══════════════════════════════════════════════════════════
+   SPACE SETTINGS MODAL
+═══════════════════════════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.space-settings-modal {
+  background: var(--bg-secondary, #1e1e2e);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+  border-radius: 14px;
+  width: 420px;
+  max-width: 95vw;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+.ssm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.07));
+}
+.ssm-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary, #f0f0f0);
+}
+.ssm-body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ssm-section-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text-muted, #888);
+  margin-bottom: 10px;
+}
+.ssm-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ssm-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.ssm-row-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary, #f0f0f0);
+}
+.ssm-row-desc {
+  font-size: 12px;
+  color: var(--text-muted, #888);
+  line-height: 1.5;
+}
+.ssm-toggle {
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+  margin-top: 2px;
+}
+.ssm-toggle.on { background: var(--primary-color, #7c3aed); }
+.ssm-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.ssm-toggle.on .ssm-toggle-knob { transform: translateX(18px); }
 
 /* ═══════════════════════════════════════════════════════════
    NEW MESSAGE ANIMATION
@@ -8729,43 +8936,155 @@ onUnmounted(() => {
 /* ═══════════════════════════════════════════════════════════
    USER CONTEXT MENU
 ═══════════════════════════════════════════════════════════ */
-.user-ctx-menu {
-  min-width: 200px;
-  max-width: 240px;
+/* ═══════════════════════════════════════════════════════════
+   USER PROFILE CARD (hover card)
+═══════════════════════════════════════════════════════════ */
+.user-profile-card {
+  position: fixed;
+  z-index: 9999;
+  width: 260px;
+  background: var(--bg-secondary, #1e1e2e);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  overflow: hidden;
+  animation: ctx-pop 0.12s ease;
 }
-.user-ctx-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px 8px;
+.upc-banner {
+  position: relative;
+  height: 64px;
 }
-.user-ctx-avatar {
-  width: 38px;
-  height: 38px;
+.upc-banner-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--primary-color, #7c3aed) 0%, var(--accent-color, #ec4899) 100%);
+  opacity: 0.7;
+}
+.upc-avatar {
+  position: absolute;
+  bottom: -22px;
+  left: 16px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
+  border: 3px solid var(--bg-secondary, #1e1e2e);
   object-fit: cover;
-  flex-shrink: 0;
 }
-.user-ctx-names {
+.upc-body {
+  padding: 28px 14px 12px;
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  gap: 8px;
 }
-.user-ctx-name {
-  font-size: 13.5px;
+.upc-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.upc-display-name {
+  font-size: 15px;
   font-weight: 700;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary, #f0f0f0);
+  line-height: 1.2;
 }
-.user-ctx-username {
+.upc-username {
+  font-size: 12px;
+  color: var(--text-muted, #888);
+}
+.upc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 20px;
+}
+.upc-badge-loading {
+  font-size: 11px;
+  color: var(--text-muted, #888);
+  font-style: italic;
+}
+.upc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  line-height: 1;
+}
+.upc-badge-verified {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.upc-badge-karma {
+  background: rgba(251, 191, 36, 0.12);
+  color: #f59e0b;
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+.upc-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted, #888);
+}
+.upc-divider {
+  height: 1px;
+  background: var(--border-color, rgba(255,255,255,0.07));
+  margin: 2px 0;
+}
+.upc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.upc-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+  background: transparent;
+  color: var(--text-primary, #f0f0f0);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+  text-align: left;
+}
+.upc-action-btn:hover:not(:disabled) { background: rgba(255,255,255,0.06); }
+.upc-action-btn.primary {
+  background: var(--primary-color, #7c3aed);
+  border-color: transparent;
+  color: #fff;
+}
+.upc-action-btn.primary:hover { filter: brightness(1.1); }
+.upc-action-btn.danger { color: #f87171; border-color: rgba(248,113,113,0.2); }
+.upc-action-btn.cfc-connect {
+  color: var(--text-muted, #888);
+  border-style: dashed;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.upc-danger {
+  display: flex;
+  justify-content: flex-end;
+}
+.upc-text-btn {
+  background: none;
+  border: none;
   font-size: 11.5px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-muted, #888);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
 }
+.upc-text-btn:hover { color: var(--text-primary, #f0f0f0); }
+.upc-text-btn.danger { color: #f87171; }
+.upc-text-btn.danger:hover { color: #fca5a5; }
 
 /* ═══════════════════════════════════════════════════════════
    BLOCKED MESSAGE PLACEHOLDER
